@@ -12,6 +12,10 @@ inputs:
     description: "Minimum severity that fails the gate"
     required: false
     default: "high"
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF report"
+    value: "report.sarif"
 runs:
   using: "composite"
   steps:
@@ -20,5 +24,9 @@ runs:
       run: |
         # Install from the action's own checkout, not the consumer repo.
         pip install "${{ github.action_path }}"
-        llm-scan scan "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --format sarif > report.sarif || echo "gate-failed=true" >> "$GITHUB_ENV"
+        llm-scan scan "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --format sarif > report.sarif || echo "GATE_FAILED=1" >> "$GITHUB_ENV"
         cat report.sarif
+    - name: Enforce security gate
+      if: env.GATE_FAILED == '1'
+      shell: bash
+      run: exit 1

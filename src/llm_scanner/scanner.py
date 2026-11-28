@@ -33,7 +33,10 @@ def load_suppressions(root: Path) -> list[dict]:
 
 
 def _suppressed(finding, rules, root: Path) -> bool:
-    rel = str(Path(finding.file).relative_to(root)) if str(finding.file).startswith(str(root)) else finding.file
+    try:
+        rel = Path(finding.file).relative_to(root).as_posix()
+    except ValueError:
+        rel = Path(finding.file).as_posix()
     for rule in rules:
         if rule["check"] != finding.check_id:
             continue
@@ -42,6 +45,10 @@ def _suppressed(finding, rules, root: Path) -> bool:
         if "file" in rule and rule["file"] == rel and str(finding.line) == rule["line"]:
             return True
     return False
+
+
+def _is_excluded(path: Path, excludes: set[str]) -> bool:
+    return any(fnmatch.fnmatch(part, pat) for part in path.parts for pat in excludes)
 
 
 def scan_path(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
@@ -57,7 +64,7 @@ def scan_path(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
         for path in sorted(root.rglob("*")):
             if not path.is_file():
                 continue
-            if any(part in excludes for part in path.parts):
+            if _is_excluded(path, excludes):
                 continue
             if path.suffix in (".py", ".env", ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx") or path.name in (".env",) or path.suffix in (".cfg", ".ini", ".yaml", ".yml", ".toml"):
                 # Secret checks only apply to non-Python config files; AST checks are .py only.

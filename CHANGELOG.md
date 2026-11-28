@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] — 2026-11-28
+
+### Added
+
+- New check `DESER001`: flags unsafe deserialization (`pickle.loads`/`load`, `marshal.loads`/`load`, and `yaml.load()` without `SafeLoader`).
+- New check `NET001`: flags disabled TLS verification (`verify=False`) in `requests` and `httpx` HTTP calls.
+- Expanded `SECRET001` patterns to detect Anthropic (`sk-ant-...`), Hugging Face (`hf_...`), and Google/Gemini (`AIza...`) API keys.
+
+### Fixed
+
+- Cross-platform `.llm-scan-suppress` path matching on Windows (normalized relative paths to POSIX slashes) and glob matching for `DEFAULT_EXCLUDES` (`*.egg-info`).
+- Populated code snippets for `SECRET001`, `SECRET002`, and `JS001`–`JS003` findings.
+- Synced `__version__` and SARIF `tool.driver.version` with package metadata, and normalized SARIF artifact URIs.
+- Updated `README.md` with PyPI install instructions, badges, and full Python + JS/TS check documentation.
+
 ## [0.3.0] — 2026-10-30
 
 ### Added

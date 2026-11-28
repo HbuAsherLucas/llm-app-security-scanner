@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-app-security-scanner"
-version = "0.3.0"
-description = "Static security scanner for LLM/agent repos: shell, file-write, secret, and untrusted-input risks as a CI gate, with SARIF output."
+version = "0.4.0"
+description = "Static security scanner for LLM/agent repos: shell, deserialization, TLS, secret, and untrusted-input risks as a CI gate, with SARIF output."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "AsherLucas" }]
-keywords = ["llm", "agent", "security", "prompt-injection", "sarif", "ci"]
+keywords = ["llm", "agent", "security", "prompt-injection", "sarif", "ci", "mcp", "ai-security"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

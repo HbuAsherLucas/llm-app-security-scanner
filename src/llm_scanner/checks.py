@@ -14,7 +14,10 @@ from .models import Finding
 
 # --- secret patterns: known formats are high confidence, generic names medium ---
 SECRET_PATTERNS = [
+    ("sk-ant-[A-Za-z0-9_-]{20,}", "Anthropic API key literal"),
     ("sk-[A-Za-z0-9]{20,}", "OpenAI-style API key literal"),
+    ("hf_[A-Za-z0-9]{20,}", "Hugging Face token literal"),
+    ("AIza[0-9A-Za-z_-]{35}", "Google/Gemini API key literal"),
     ("AKIA[0-9A-Z]{16}", "AWS access key literal"),
     ("github_pat_[A-Za-z0-9_]{20,}", "GitHub personal access token literal"),
     ("ghp_[A-Za-z0-9]{20,}", "GitHub token literal"),
@@ -254,6 +257,31 @@ class _Visitor(ast.NodeVisitor):
                         self._add("TOOL002", "high", "medium", node,
                                   "Agent is given a raw shell tool; prefer narrow, allowlisted tools.")
 
+        # DESER001: unsafe deserialization in Python (pickle/marshal/unsafe yaml.load)
+        if full in ("pickle.loads", "pickle.load", "marshal.loads", "marshal.load"):
+            self._add("DESER001", "high", "high", node,
+                      f"{full}() executes arbitrary code during deserialization; use JSON or a safe schema format.")
+        if full == "yaml.load":
+            safe_loaders = {"SafeLoader", "CSafeLoader", "BaseLoader", "CBaseLoader"}
+            loader_kw = next((kw.value for kw in node.keywords if kw.arg == "Loader"), None)
+            loader_name = ""
+            if isinstance(loader_kw, ast.Name):
+                loader_name = loader_kw.id
+            elif isinstance(loader_kw, ast.Attribute):
+                loader_name = loader_kw.attr
+            if loader_name not in safe_loaders:
+                self._add("DESER001", "high", "high", node,
+                          "yaml.load() without SafeLoader can execute arbitrary Python objects; use yaml.safe_load().")
+
+        # NET001: disabled TLS certificate verification in HTTP client calls
+        if any(
+            kw.arg == "verify" and isinstance(kw.value, ast.Constant) and kw.value.value is False
+            for kw in node.keywords
+        ):
+            if full.startswith(("requests.", "httpx.")) or name in ("get", "post", "put", "delete", "patch", "request", "Client", "AsyncClient"):
+                self._add("NET001", "high", "high", node,
+                          "TLS verification disabled (verify=False); keep certificate verification enabled for API/tool calls.")
+
         # AGENT001: tainted input into an LLM/agent sink without sanitisation
         if name in SINK_NAMES or full.endswith((".generate", ".complete", ".create", ".run", ".invoke")):
             # only treat as a sink when it looks like an LLM/agent call, not every .run()
@@ -288,12 +316,14 @@ def scan_file(path: Path) -> list[Finding]:
         for pattern, label in SECRET_PATTERNS:
             if re.search(pattern, line):
                 findings.append(_finding("SECRET001", "high", "high", path, i,
-                                         f"Possible secret literal in code/config: {label}. Move it to an env var / secret store."))
+                                         f"Possible secret literal in code/config: {label}. Move it to an env var / secret store.",
+                                         line.strip()))
                 break
         else:
             if GENERIC_SECRET_RE.search(line) and "os.environ" not in line and "getenv" not in line:
                 findings.append(_finding("SECRET002", "medium", "medium", path, i,
-                                         "Generic secret-looking assignment with a literal value; prefer an env var."))
+                                         "Generic secret-looking assignment with a literal value; prefer an env var.",
+                                         line.strip()))
 
     # AST checks for .py files
     if path.suffix == ".py":
@@ -315,6 +345,6 @@ def scan_file(path: Path) -> list[Finding]:
         for i, line in enumerate(lines, start=1):
             for pattern, check_id, sev, conf, msg in js_patterns:
                 if re.search(pattern, line):
-                    findings.append(_finding(check_id, sev, conf, path, i, msg))
+                    findings.append(_finding(check_id, sev, conf, path, i, msg, line.strip()))
                     break
     return findings

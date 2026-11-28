@@ -147,3 +147,38 @@ def test_file_write_tainted_path_flagged(tmp_path):
     code2 = "path = input()\nwith open(path, 'w') as f:\n    f.write('x')\n"
     findings = _scan(code2, tmp_path, "sample2.py")
     assert any(f.check_id == "FILE001" for f in findings)
+
+
+def test_unsafe_deserialization_flagged(tmp_path):
+    f1 = _scan("import pickle\nobj = pickle.loads(raw)\n", tmp_path, "p.py")
+    assert any(f.check_id == "DESER001" and f.severity == "high" and f.confidence == "high" for f in f1)
+
+    f2 = _scan("import yaml\ndata = yaml.load(raw, Loader=yaml.FullLoader)\n", tmp_path, "y1.py")
+    assert any(f.check_id == "DESER001" for f in f2)
+
+    f3 = _scan("import yaml\ndata = yaml.load(raw, Loader=yaml.SafeLoader)\n", tmp_path, "y2.py")
+    assert not any(f.check_id == "DESER001" for f in f3)
+
+    f4 = _scan("import yaml\ndata = yaml.safe_load(raw)\n", tmp_path, "y3.py")
+    assert not any(f.check_id == "DESER001" for f in f4)
+
+
+def test_tls_verify_false_flagged(tmp_path):
+    f1 = _scan("import requests\nrequests.get('https://api.example.com', verify=False)\n", tmp_path, "n1.py")
+    assert any(f.check_id == "NET001" and f.severity == "high" and f.confidence == "high" for f in f1)
+
+    f2 = _scan("import httpx\nhttpx.Client(verify=False)\n", tmp_path, "n2.py")
+    assert any(f.check_id == "NET001" for f in f2)
+
+    f3 = _scan("import requests\nrequests.get('https://api.example.com', verify=True)\n", tmp_path, "n3.py")
+    assert not any(f.check_id == "NET001" for f in f3)
+
+
+def test_llm_provider_secret_patterns_flagged(tmp_path):
+    for name, line in [
+        ("ant.py", 'KEY = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz123456"\n'),
+        ("hf.py", 'TOKEN = "hf_abcdefghijklmnopqrstuvwxyz123456"\n'),
+        ("gem.py", 'KEY = "AIzaSyA1234567890abcdefghijklmnopqrstuv"\n'),
+    ]:
+        findings = _scan(line, tmp_path, name)
+        assert any(f.check_id == "SECRET001" and f.snippet for f in findings)

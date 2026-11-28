@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from . import __version__
 from .models import ScanResult
 
 LEVEL = {"high": "error", "medium": "warning", "low": "note"}
@@ -25,7 +26,7 @@ def to_sarif(result: ScanResult, tool_name: str = "llm-app-security-scanner") ->
             "message": {"text": f.message},
             "locations": [{
                 "physicalLocation": {
-                    "artifactLocation": {"uri": f.file},
+                    "artifactLocation": {"uri": f.file.replace("\\", "/")},
                     "region": {"startLine": f.line, "snippet": {"text": f.snippet}},
                 }
             }],
@@ -34,7 +35,7 @@ def to_sarif(result: ScanResult, tool_name: str = "llm-app-security-scanner") ->
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
         "runs": [{
-            "tool": {"driver": {"name": tool_name, "version": "0.1.0", "rules": list(rules.values())}},
+            "tool": {"driver": {"name": tool_name, "version": __version__, "rules": list(rules.values())}},
             "results": results,
         }],
     }

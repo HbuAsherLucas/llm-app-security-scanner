@@ -1,6 +1,4 @@
-# DOCUMENTED EXAMPLE ONLY — copy this file to .github/workflows/llm-scan.yml yourself.
-# It is kept in docs/ (not .github/workflows/) in the first push so the
-# initial push does not require a token with workflow scope.
+# Copy this file to .github/workflows/llm-scan.yml in your repository.
 name: LLM security scan
 on: [push, pull_request]
 permissions:
@@ -15,7 +13,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          pip install .
+          pip install llm-app-security-scanner
           llm-scan scan . --format sarif > report.sarif || echo "GATE_FAILED=1" >> "$GITHUB_ENV"
       - uses: github/codeql-action/upload-sarif@v3
         with:
