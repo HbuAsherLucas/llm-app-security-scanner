@@ -2,7 +2,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/llm-app-security-scanner.svg)](https://pypi.org/project/llm-app-security-scanner/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/llm-app-security-scanner.svg)](https://pypistats.org/packages/llm-app-security-scanner)
-[![CI](https://github.com/AsherLucas/llm-app-security-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/AsherLucas/llm-app-security-scanner/actions/workflows/ci.yml)
+[![CI](https://github.com/HbuAsherLucas/llm-app-security-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/HbuAsherLucas/llm-app-security-scanner/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A lightweight, deterministic static security scanner for **LLM and agent repositories**, designed as a CI gate with **SARIF 2.1.0** output for GitHub Code Scanning.
@@ -102,7 +102,7 @@ workflow you can copy for your own repo, including uploading SARIF to
 GitHub code scanning.
 
 An `action.yml` wrapper is included at the repo root for use as
-`uses: AsherLucas/llm-app-security-scanner@v0.4.0`.
+`uses: HbuAsherLucas/llm-app-security-scanner@v0.4.0`.
 
 ## Limits (read before trusting it)
 

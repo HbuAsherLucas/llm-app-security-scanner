@@ -24,9 +24,9 @@ classifiers = [
 dependencies = ["PyYAML>=6.0"]
 
 [project.urls]
-Homepage = "https://github.com/AsherLucas/llm-app-security-scanner"
-Repository = "https://github.com/AsherLucas/llm-app-security-scanner"
-Issues = "https://github.com/AsherLucas/llm-app-security-scanner/issues"
+Homepage = "https://github.com/HbuAsherLucas/llm-app-security-scanner"
+Repository = "https://github.com/HbuAsherLucas/llm-app-security-scanner"
+Issues = "https://github.com/HbuAsherLucas/llm-app-security-scanner/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
