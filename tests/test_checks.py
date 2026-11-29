@@ -176,9 +176,9 @@ def test_tls_verify_false_flagged(tmp_path):
 
 def test_llm_provider_secret_patterns_flagged(tmp_path):
     for name, line in [
-        ("ant.py", 'KEY = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz123456"\n'),
-        ("hf.py", 'TOKEN = "hf_abcdefghijklmnopqrstuvwxyz123456"\n'),
-        ("gem.py", 'KEY = "AIzaSyA1234567890abcdefghijklmnopqrstuv"\n'),
+        ("ant.py", 'KEY = "sk-ant-" + "api03-abcdefghijklmnopqrstuvwxyz123456"\n'.replace('" + "', '')),
+        ("hf.py", 'TOKEN = "hf_" + "abcdefghijklmnopqrstuvwxyz123456"\n'.replace('" + "', '')),
+        ("gem.py", 'KEY = "AIza" + "SyA1234567890abcdefghijklmnopqrstuv"\n'.replace('" + "', '')),
     ]:
         findings = _scan(line, tmp_path, name)
         assert any(f.check_id == "SECRET001" and f.snippet for f in findings)
